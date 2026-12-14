@@ -1,0 +1,60 @@
+name: Lookover QA
+description: Test your deploy like a person would, wait for the verdict and fail the job when something broke.
+author: Lookover
+branding:
+  icon: check-circle
+  color: purple
+inputs:
+  api-key:
+    description: A CI key of the project (store it as a repository secret).
+    required: true
+  project:
+    description: Project id (prj_...).
+    required: true
+  url:
+    description: The deployed address to test (a preview). Without it, `environment` is required when `kinds` is set.
+    required: false
+  kinds:
+    description: "Comma list of suite, accessibility, exploration, site-audit, design. Empty = your project's trigger rules decide (no waiting)."
+    required: false
+    default: ""
+  pack:
+    description: Pack id (pck_...) for `suite`. Required when `kinds` has `suite`.
+    required: false
+  environment:
+    description: Environment name or id (env_...). Used instead of the preview when given.
+    required: false
+  options:
+    description: "Advanced: JSON object keyed by kind, merged into that kind's options."
+    required: false
+    default: "{}"
+  wait:
+    description: "With `kinds`: wait for the verdict (true) or start the checks and exit 0 (false)."
+    required: false
+    default: "true"
+  timeout-minutes:
+    description: Minutes to wait before the step ends with verdict `timeout` and fails.
+    required: false
+    default: "30"
+  fail-on:
+    description: "`failed` = fail the job when a check failed or found issues; `never` = never fail on a verdict."
+    required: false
+    default: "failed"
+  api-url:
+    description: Where the Lookover QA API lives.
+    required: false
+    default: https://qa-api.staging.lookover.ai
+  app-url:
+    description: Where the Lookover QA app lives (links in the output point here).
+    required: false
+    default: https://qa.staging.lookover.ai
+outputs:
+  verdict:
+    description: accepted, passed, failed, couldnt_verify, error, timeout or started.
+  run-url:
+    description: Link to the first check in the Lookover QA app.
+  checks:
+    description: "JSON array of { kind, id, status, verdict, summary, url }."
+runs:
+  using: node20
+  main: dist/index.js

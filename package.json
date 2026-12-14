@@ -1,0 +1,18 @@
+{
+  "name": "qa-action",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lookover QA GitHub Action",
+  "license": "MIT",
+  "scripts": {
+    "build": "tsc --noEmit && ncc build src/index.ts -o dist --minify"
+  },
+  "dependencies": {
+    "@actions/core": "^1.11.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "@vercel/ncc": "^0.38.3",
+    "typescript": "^5.7.0"
+  }
+}
