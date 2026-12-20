@@ -62,8 +62,8 @@ async function main(): Promise<void> {
   const timeoutMinutes = Number(core.getInput("timeout-minutes") || "30");
   if (!Number.isFinite(timeoutMinutes) || timeoutMinutes <= 0)
     throw new Error("`timeout-minutes` must be a positive number.");
-  const apiUrl = core.getInput("api-url");
-  const appUrl = core.getInput("app-url");
+  const apiUrl = core.getInput("api-url") || "https://qa-api.lookover.ai";
+  const appUrl = core.getInput("app-url") || "https://qa.lookover.ai";
   const client = new Client(apiUrl, key);
   const ctx = readContext();
 
@@ -71,13 +71,19 @@ async function main(): Promise<void> {
     await runRules(client, projectId, url, environment, ctx);
     return;
   }
+  // Checks run on a saved environment: Lookover QA has no route that takes a bare URL with a CI key.
+  if (!environment)
+    throw new Error(
+      url
+        ? "`kinds` needs `environment` (a name or env_... id): Lookover QA cannot start checks on a bare `url`. Pass `environment`, or leave `kinds` empty so your trigger rules test this `url`."
+        : "`kinds` needs `environment` (a name or env_... id).",
+    );
   if (kinds.includes("suite") && !pack) throw new Error("`pack` is required when `kinds` has `suite`.");
   const res = await runDirect(
     client,
     {
       projectId,
       kinds,
-      url,
       environment,
       pack,
       options: parseOptions(core.getInput("options")),
