@@ -4,7 +4,6 @@ import type { CiContext } from "./context";
 import type {
   CheckKind,
   CheckOut,
-  CiPreviewBody,
   EnvironmentLite,
   RunIndexRow,
   StartCheckBody,
@@ -15,8 +14,7 @@ import { exitFor, isFinal, judge, toOut } from "./verdict";
 export interface DirectInput {
   projectId: string;
   kinds: CheckKind[];
-  url: string | undefined;
-  environment: string | undefined;
+  environment: string;
   pack: string | undefined;
   options: Record<string, Record<string, unknown>>;
   wait: boolean;
@@ -33,24 +31,14 @@ export interface DirectResult {
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-async function resolveEnvironment(client: Client, i: DirectInput, ctx: CiContext): Promise<string> {
+/** Finds the `environment` input (name or env_ id) among the project's environments. */
+async function resolveEnvironment(client: Client, i: DirectInput): Promise<string> {
   const p = `/v1/projects/${encodeURIComponent(i.projectId)}`;
-  if (i.environment) {
-    const list = await client.get<{ items: EnvironmentLite[] }>(`${p}/environments`);
-    const want = i.environment.toLowerCase();
-    const hit = list.items.find((e) => e.id === i.environment || e.name.toLowerCase() === want);
-    if (!hit) throw new Error(`No environment named ${i.environment}.`);
-    return hit.id;
-  }
-  if (!i.url) throw new Error("Give `url` or `environment`.");
-  const body: CiPreviewBody = {
-    url: i.url,
-    ...(ctx.pr !== undefined ? { pr: ctx.pr } : {}),
-    ...(ctx.branch ? { branch: ctx.branch } : {}),
-    ...(ctx.sha ? { sha: ctx.sha } : {}),
-  };
-  const out = await client.post<{ environment: EnvironmentLite }>(`${p}/environments/preview`, body);
-  return out.environment.id;
+  const list = await client.get<{ items: EnvironmentLite[] }>(`${p}/environments`);
+  const want = i.environment.toLowerCase();
+  const hit = list.items.find((e) => e.id === i.environment || e.name.toLowerCase() === want);
+  if (!hit) throw new Error(`No environment named ${i.environment}.`);
+  return hit.id;
 }
 
 const label = (ctx: CiContext): string => {
@@ -68,7 +56,7 @@ function bodyFor(kind: CheckKind, environmentId: string, i: DirectInput, name: s
 /** Direct mode: environment -> one check per kind -> poll the runs index until all are final. */
 export async function runDirect(client: Client, i: DirectInput, ctx: CiContext): Promise<DirectResult> {
   const p = `/v1/projects/${encodeURIComponent(i.projectId)}`;
-  const environmentId = await resolveEnvironment(client, i, ctx);
+  const environmentId = await resolveEnvironment(client, i);
   const name = label(ctx);
 
   const started: RunIndexRow[] = [];

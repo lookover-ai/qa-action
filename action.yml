@@ -12,7 +12,7 @@ inputs:
     description: Project id (prj_...).
     required: true
   url:
-    description: The deployed address to test (a preview). Without it, `environment` is required when `kinds` is set.
+    description: "The deployed address to test. Used by rules mode (`kinds` empty). With `kinds`, pass `environment`: checks cannot start on a bare url."
     required: false
   kinds:
     description: "Comma list of suite, accessibility, exploration, site-audit, design. Empty = your project's trigger rules decide (no waiting)."
@@ -22,7 +22,7 @@ inputs:
     description: Pack id (pck_...) for `suite`. Required when `kinds` has `suite`.
     required: false
   environment:
-    description: Environment name or id (env_...). Used instead of the preview when given.
+    description: "Environment name or id (env_...). Required when `kinds` is set."
     required: false
   options:
     description: "Advanced: JSON object keyed by kind, merged into that kind's options."
@@ -43,11 +43,11 @@ inputs:
   api-url:
     description: Where the Lookover QA API lives.
     required: false
-    default: https://qa-api.staging.lookover.ai
+    default: https://qa-api.lookover.ai
   app-url:
     description: Where the Lookover QA app lives (links in the output point here).
     required: false
-    default: https://qa.staging.lookover.ai
+    default: https://qa.lookover.ai
 outputs:
   verdict:
     description: accepted, passed, failed, couldnt_verify, error, timeout or started.

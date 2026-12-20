@@ -46,13 +46,6 @@ export interface CiDeployReadyBody {
   via: "action";
 }
 
-export interface CiPreviewBody {
-  url: string;
-  pr?: number;
-  branch?: string;
-  sha?: string;
-}
-
 export interface EnvironmentLite {
   id: string;
   name: string;
